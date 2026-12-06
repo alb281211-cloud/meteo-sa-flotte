@@ -1,0 +1,1 @@
+{"name":"MBA Météo","short_name":"MBA","description":"Prévisions météo, cartes et radar.","lang":"fr","start_url":"/","scope":"/","display":"standalone","background_color":"#ffffff","theme_color":"#164f9d","icons":[{"src":"/mba-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
