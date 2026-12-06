@@ -3,15 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Alphonse Buisson Météo — plateforme météo interactive</title>
-    <meta name="description" content="Prévisions heure par heure et sur 16 jours, radar, satellite, éclairs, risques météo, comparaisons de villes, de périodes et de modèles." />
-    <meta property="og:title" content="Alphonse Buisson Météo" />
-    <meta property="og:description" content="Une plateforme météo interactive : cartes, radar, satellite, graphiques, phénomènes et comparaisons." />
+    <title>MBA Météo — Prévisions météo</title>
+    <meta name="description" content="Prévisions météo, cartes, radar et risques météo." />
+    <meta property="og:title" content="MBA Météo" />
+    <meta property="og:description" content="Prévisions météo et exploration du ciel." />
     <meta property="og:image" content="/opengraph.jpg" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f2711c" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#164f9d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MBA Météo" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/mba-icon.svg" />
+    <link rel="apple-touch-icon" href="/mba-icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
@@ -27,5 +31,10 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+      }
+    </script>
   </body>
 </html>
