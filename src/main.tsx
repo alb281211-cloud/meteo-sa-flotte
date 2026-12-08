@@ -34,12 +34,19 @@ export function PageLoader() {
 
 function AnimatedRoutes() {
   const loc = useLocation();
+  const light = window.matchMedia("(max-width: 860px), (prefers-reduced-motion: reduce)").matches;
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [loc.pathname]);
+    window.scrollTo({ top: 0, behavior: light ? "auto" : "smooth" });
+  }, [loc.pathname, light]);
   return (
     <AnimatePresence mode="wait">
-      <motion.div key={loc.pathname} initial={{ opacity: 0, y: 18, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -10, filter: "blur(3px)" }} transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.div
+        key={loc.pathname}
+        initial={{ opacity: 0, y: light ? 0 : 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: light ? 0.18 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+      >
         <Suspense fallback={<PageLoader />}>
           <Routes location={loc}>
             <Route path="/" element={<Home />} />

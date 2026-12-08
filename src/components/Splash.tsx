@@ -3,7 +3,16 @@ import { useEffect, useRef, useState } from "react";
 
 const KEY = "meteo_splash_v1";
 
-/** Introduction vidéo (une fois par session), reprise de la version précédente. */
+/** Vidéo seulement sur grand écran et réseau correct : le fichier fait ~8 Mo. */
+function allowVideo() {
+  if (window.matchMedia("(max-width: 860px), (prefers-reduced-motion: reduce)").matches) return false;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (c?.saveData) return false;
+  if (c?.effectiveType && /2g|3g/.test(c.effectiveType)) return false;
+  return true;
+}
+
+/** Introduction (une fois par session). Sur téléphone : fond seul, très court. */
 export function Splash() {
   const [show, setShow] = useState(() => {
     try {
@@ -12,8 +21,10 @@ export function Splash() {
       return false;
     }
   });
+  const [videoOn] = useState(allowVideo);
   const [failed, setFailed] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
+  const ms = videoOn ? 2800 : 700;
   const done = () => {
     setShow(false);
     try {
@@ -24,22 +35,25 @@ export function Splash() {
   };
   useEffect(() => {
     if (!show) return;
-    const t = setTimeout(done, 4500);
+    const t = setTimeout(done, ms);
+    if (!videoOn) return () => clearTimeout(t);
     const resume = () => video.current?.paused && video.current.play().catch(() => {});
     document.addEventListener("visibilitychange", resume);
     return () => {
       clearTimeout(t);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [show]);
+  }, [show, videoOn, ms]);
 
   return (
     <AnimatePresence>
       {show && (
-        <motion.div className="splash" exit={{ opacity: 0 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}>
-          {!failed && <video ref={video} src="/splash.mp4" autoPlay muted playsInline onEnded={done} onError={() => setFailed(true)} />}
+        <motion.div className="splash" exit={{ opacity: 0 }} transition={{ duration: videoOn ? 0.6 : 0.25, ease: [0.22, 1, 0.36, 1] }}>
+          {videoOn && !failed && (
+            <video ref={video} src="/splash.mp4" preload="metadata" autoPlay muted playsInline onEnded={done} onError={() => setFailed(true)} />
+          )}
           <div className="splash-shade" />
-          <motion.div className="splash-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 1.4, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div className="splash-title" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
             <div className="splash-logo">
               <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="4" />
@@ -52,7 +66,7 @@ export function Splash() {
           <button className="splash-skip" onClick={done}>
             Passer →
           </button>
-          <motion.div className="splash-bar" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 4.5, ease: "linear" }} />
+          <motion.div className="splash-bar" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: ms / 1000, ease: "linear" }} />
         </motion.div>
       )}
     </AnimatePresence>

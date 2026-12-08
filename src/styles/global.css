@@ -1221,3 +1221,38 @@ body.has-photo .page-head h1, body.has-photo .dash-title { background-image: lin
 }
 .dark { --surface: rgba(48, 40, 34, .82); --material-strong: rgba(38, 32, 28, .86); }
 .dark .wkd-stats span, .dark .stat, .dark .rs-grid span { background: rgba(255, 255, 255, .05); }
+
+/* Téléphone : moins de peinture, pas de défilement horizontal, zones tactiles plus grandes */
+@media (max-width: 860px) {
+  .card::after,
+  .hero::before,
+  .ambient::after { content: none; display: none; }
+  .ambient::after { animation: none; }
+  .card, .tile, .risk, .fav, .wk, .day-row, .sd-row {
+    transition: none;
+  }
+  .card:hover, .tile:hover, .risk:hover, .fav:hover, .wk:hover, .sd-row:hover {
+    transform: none;
+  }
+  .w {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+  .hero-temp { font-size: clamp(52px, 16vw, 72px); }
+  .hero { min-height: 0; }
+  .hero-chips { flex-wrap: wrap; }
+  .dash-bar { flex-wrap: wrap; }
+  .page-head { flex-wrap: wrap; gap: 10px; }
+  .seg { max-width: 100%; overflow-x: auto; }
+  .week-strip { grid-template-columns: repeat(7, minmax(72px, 1fr)); }
+  .ht-row { min-width: 640px; }
+  .icon-btn, .bn-item, .chip, .btn { min-height: 40px; }
+  .chart svg { max-width: 100%; }
+  body { overflow-x: hidden; }
+}
+@media (max-width: 560px) {
+  .hero-mid { padding-left: 16px; padding-right: 16px; gap: 8px; }
+  .hero-hours { gap: 4px; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .day-hero { grid-template-columns: 1fr; }
+}
