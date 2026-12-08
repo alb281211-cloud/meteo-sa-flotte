@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowDown, ArrowUp, EyeOff, Plus, RotateCcw, SlidersHorizontal, Check } from "lucide-react";
 import { useState } from "react";
 import { ErrorBox } from "../components/common";
+import { CalmHome } from "../components/CalmHome";
 import { useForecast } from "../lib/queries";
 import { ALL_WIDGETS, DEFAULT_WIDGETS, setState, usePlace, useStore, type WidgetId } from "../state/store";
 import { WIDGETS, WidgetFrame } from "../widgets/widgets";
@@ -26,7 +27,11 @@ export default function Home() {
   const hidden = ALL_WIDGETS.filter((w) => !widgets.includes(w.id));
 
   return (
-    <div className="page">
+    <>
+      <div className="calm-home page">
+        <CalmHome />
+      </div>
+      <div className="desk-home page">
       <div className="dash-bar">
         <div>
           <div className="kicker">Tableau de bord</div>
@@ -102,5 +107,6 @@ export default function Home() {
         Données : Open-Meteo (modèles ECMWF, Météo-France, DWD, NOAA…), RainViewer, EUMETSAT, NASA GIBS, OpenStreetMap, Wikipédia.
       </p>
     </div>
+    </>
   );
 }

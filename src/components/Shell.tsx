@@ -16,7 +16,9 @@ import {
   Sun,
   CalendarDays,
   Grid3x3,
+  House,
   Menu,
+  MoreHorizontal,
   UserRound,
   X,
 } from "lucide-react";
@@ -176,12 +178,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <nav className="bottomnav" aria-label="Navigation mobile">
-        {NAV.slice(0, 5).map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `bn-item ${isActive ? "active" : ""}`}>
-            <n.icon size={19} />
-            <span>{n.label.split(" ")[0]}</span>
-          </NavLink>
-        ))}
+        <NavLink to="/" end className={({ isActive }) => `bn-item ${isActive ? "active" : ""}`}>
+          <House size={20} />
+          <span>Accueil</span>
+        </NavLink>
+        <NavLink to="/previsions" className={({ isActive }) => `bn-item ${isActive ? "active" : ""}`}>
+          <CalendarDays size={20} />
+          <span>Prévisions</span>
+        </NavLink>
+        <NavLink to="/carte" className={({ isActive }) => `bn-item ${isActive ? "active" : ""}`}>
+          <Map size={20} />
+          <span>Carte</span>
+        </NavLink>
+        <button type="button" className="bn-item" onClick={() => setMenu(true)}>
+          <MoreHorizontal size={20} />
+          <span>Plus</span>
+        </button>
       </nav>
 
       <AnimatePresence>
