@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Cloud, MessageCircle, Send, Sparkles, Trash2, X } from "lucide-react";
+import { Cloud, MessageCircle, Send, Sparkles, Trash2, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { fetchForecast } from "../lib/api";
 import { describeCode } from "../lib/weather";
