@@ -9,9 +9,9 @@ export default async function handler(req: Request, res: Response) {
     return;
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    res.status(503).json({ error: "Saflut AI doit encore être configuré : la clé API doit être ajoutée dans les variables d’environnement Vercel sous le nom OPENAI_API_KEY." });
+    res.status(503).json({ error: "Saflut AI doit encore être configuré : ajoutez une clé Gemini dans les variables d’environnement Vercel sous le nom GEMINI_API_KEY." });
     return;
   }
 
@@ -37,23 +37,34 @@ export default async function handler(req: Request, res: Response) {
     "Contexte météo actuel (JSON) : " + weatherContext
   ].join("\n");
 
+  const contents = messages.map((message) => ({
+    role: message.role === "assistant" ? "model" : "user",
+    parts: [{ text: message.content }]
+  }));
+
   try {
-    const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-4.1-mini",
-        messages: [{ role: "system", content: system }, ...messages],
-        temperature: 0.5,
-        max_tokens: 700
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        generationConfig: { temperature: 0.5, maxOutputTokens: 700 }
       })
     });
-    const data = await upstream.json().catch(() => ({})) as { choices?: { message?: { content?: string } }[]; error?: { message?: string } };
+    const data = await upstream.json().catch(() => ({})) as {
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+      error?: { message?: string };
+    };
     if (!upstream.ok) {
-      res.status(upstream.status === 401 ? 503 : 502).json({ error: upstream.status === 401 ? "La configuration de la clé IA est invalide." : "Le service IA est momentanément indisponible." });
+      res.status(upstream.status === 401 || upstream.status === 403 ? 503 : 502).json({
+        error: upstream.status === 401 || upstream.status === 403
+          ? "La clé Gemini est invalide ou son accès n’est pas activé."
+          : "Le service IA est momentanément indisponible."
+      });
       return;
     }
-    const reply = data.choices?.[0]?.message?.content?.trim();
+    const reply = data.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("").trim();
     if (!reply) {
       res.status(502).json({ error: "L’assistant n’a pas renvoyé de réponse." });
       return;
