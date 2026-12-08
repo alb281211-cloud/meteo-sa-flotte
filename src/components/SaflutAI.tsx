@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, Cloud, MessageCircle, Send, Sparkles, Trash2, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { fetchPointNow } from "../lib/api";
+import { fetchForecast } from "../lib/api";
 import { describeCode } from "../lib/weather";
 import { usePlace, useStore } from "../state/store";
 import "./saflut-ai.css";
@@ -52,21 +52,46 @@ export function SaflutAI() {
     try {
       let weatherContext: Record<string, unknown> | null = null;
       try {
-        const data = await fetchPointNow(place.lat, place.lon);
+        const data = await fetchForecast(place.lat, place.lon);
         const c = data.current;
+        const h = data.hourly;
+        const d = data.daily;
         weatherContext = {
           lieu: [place.name, place.country].filter(Boolean).join(", "),
-          temperature_c: c.temperature_2m,
-          ressenti_c: c.temperature_2m,
-          conditions: describeCode(c.weather_code, c.is_day === 1).label,
-          vent_kmh: c.wind_speed_10m,
-          rafales_kmh: c.wind_gusts_10m,
-          direction_vent_degres: c.wind_direction_10m,
-          precipitation_mm: c.precipitation,
-          humidite_pourcent: c.relative_humidity_2m,
-          couverture_nuageuse_pourcent: c.cloud_cover,
-          pression_hpa: c.pressure_msl,
-          releve: "Données actuelles Open-Meteo, au moment de la question"
+          fuseau_horaire: data.timezone,
+          releve_actuel: {
+            heure: c.time,
+            temperature_c: c.temperature_2m,
+            ressenti_c: c.apparent_temperature,
+            conditions: describeCode(c.weather_code, c.is_day === 1).label,
+            vent_kmh: c.wind_speed_10m,
+            rafales_kmh: c.wind_gusts_10m,
+            direction_vent_degres: c.wind_direction_10m,
+            precipitation_mm: c.precipitation,
+            humidite_pourcent: c.relative_humidity_2m,
+            couverture_nuageuse_pourcent: c.cloud_cover,
+            pression_hpa: c.pressure_msl,
+            indice_uv: c.uv_index
+          },
+          prochaines_heures: h.time.slice(0, 24).map((time, i) => ({
+            heure: time,
+            temperature_c: h.temperature_2m[i],
+            conditions: describeCode(h.weather_code[i], h.is_day[i] === 1).label,
+            pluie_mm: h.precipitation[i],
+            probabilite_pluie_pourcent: h.precipitation_probability[i],
+            vent_kmh: h.wind_speed_10m[i]
+          })),
+          prochains_jours: d.time.slice(0, 7).map((date, i) => ({
+            date,
+            conditions: describeCode(d.weather_code[i]).label,
+            temperature_min_c: d.temperature_2m_min[i],
+            temperature_max_c: d.temperature_2m_max[i],
+            pluie_mm: d.precipitation_sum[i],
+            probabilite_pluie_max_pourcent: d.precipitation_probability_max[i],
+            vent_max_kmh: d.wind_speed_10m_max[i],
+            rafales_max_kmh: d.wind_gusts_10m_max[i]
+          })),
+          source: "Prévisions Open-Meteo récupérées au moment de la question"
         };
       } catch {
         weatherContext = { lieu: [place.name, place.country].filter(Boolean).join(", "), statut: "Données météo actuelles temporairement indisponibles" };
