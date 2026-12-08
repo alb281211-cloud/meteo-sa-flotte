@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { Shell, locateMe } from "./components/Shell";
 import { Splash } from "./components/Splash";
+import { SaflutAI } from "./components/SaflutAI";
 import { getState } from "./state/store";
 import "./styles/global.css";
 
@@ -80,6 +81,7 @@ function App() {
           <AnimatedRoutes />
         </Shell>
         <Splash />
+        <SaflutAI />
       </BrowserRouter>
     </QueryClientProvider>
   );
