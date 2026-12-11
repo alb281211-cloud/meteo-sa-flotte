@@ -104,7 +104,7 @@ export function CalmHome() {
         </div>
         <div>
           <span>Pluie</span>
-          <b>{rain} %</b>
+          <b className="tone-rain">{rain} %</b>
         </div>
         <div>
           <span>Humidité</span>
@@ -112,7 +112,7 @@ export function CalmHome() {
         </div>
         <div>
           <span>Indice UV</span>
-          <b>{Math.round(fc.daily.uv_index_max[di] ?? 0)}</b>
+          <b className="tone-uv">{Math.round(fc.daily.uv_index_max[di] ?? 0)}</b>
         </div>
       </section>
     </div>
