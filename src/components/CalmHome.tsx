@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { CaFlotte } from "./CaFlotte";
 import { ErrorBox, Skeletons } from "./common";
 import { WeatherIcon } from "./WeatherIcon";
 import { useForecast } from "../lib/queries";
@@ -10,8 +11,8 @@ export function CalmHome() {
   const place = usePlace();
   const unit = useStore((s) => s.unit);
   const q = useForecast(place);
-  if (q.isLoading) return <Skeletons n={2} h={180} />;
-  if (q.isError || !q.data) return <ErrorBox onRetry={() => q.refetch()} />;
+  // Les données en cache restent affichées même si l'actualisation échoue
+  if (!q.data) return q.isError ? <ErrorBox onRetry={() => q.refetch()} /> : <Skeletons n={2} h={180} />;
 
   const fc = q.data;
   const c = fc.current;
@@ -30,6 +31,8 @@ export function CalmHome() {
 
   return (
     <div className="gpt">
+      <CaFlotte fc={fc} updatedAt={q.dataUpdatedAt} />
+
       <section className="gpt-now" aria-label="Météo actuelle">
         <div className="gpt-cond">
           <WeatherIcon kind={info.icon} size={22} />
