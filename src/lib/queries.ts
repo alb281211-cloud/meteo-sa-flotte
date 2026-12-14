@@ -8,17 +8,43 @@ import {
   fetchGrid,
   fetchModels,
   fetchRadarFrames,
+  type Forecast,
   type Place,
 } from "./api";
 
 const MIN = 60 * 1000;
 
+/* Dernière prévision gardée sur l'appareil : affichage immédiat à la réouverture, même hors ligne. */
+const LAST = "meteo-last-forecast";
+
+function readLast(p: Place | null | undefined) {
+  try {
+    const c = JSON.parse(localStorage.getItem(LAST) || "null") as { key: string; at: number; data: Forecast } | null;
+    if (p && c && c.key === `${p.lat},${p.lon}` && Date.now() - c.at < 6 * 60 * MIN) return c;
+  } catch {
+    /* cache illisible */
+  }
+  return undefined;
+}
+
 export const useForecast = (p: Place | null | undefined) =>
   useQuery({
     queryKey: ["forecast", p?.lat, p?.lon],
-    queryFn: () => fetchForecast(p!.lat, p!.lon),
+    queryFn: async () => {
+      const data = await fetchForecast(p!.lat, p!.lon);
+      try {
+        localStorage.setItem(LAST, JSON.stringify({ key: `${p!.lat},${p!.lon}`, at: Date.now(), data }));
+      } catch {
+        /* stockage plein ou indisponible */
+      }
+      return data;
+    },
+    initialData: () => readLast(p)?.data,
+    initialDataUpdatedAt: () => readLast(p)?.at,
     enabled: !!p,
     staleTime: 10 * MIN,
+    refetchInterval: 10 * MIN,
+    refetchOnWindowFocus: true,
     retry: 2,
   });
 

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ArrowDown, ArrowUp, EyeOff, Plus, RotateCcw, SlidersHorizontal, Check } from "lucide-react";
 import { useState } from "react";
+import { CaFlotte } from "../components/CaFlotte";
 import { ErrorBox } from "../components/common";
 import { CalmHome } from "../components/CalmHome";
 import { useForecast } from "../lib/queries";
@@ -41,6 +42,8 @@ export default function Home() {
           {edit ? <Check size={15} /> : <SlidersHorizontal size={15} />} {edit ? "Terminer" : "Personnaliser"}
         </button>
       </div>
+
+      {q.data && <CaFlotte fc={q.data} updatedAt={q.dataUpdatedAt} />}
 
       {edit && (
         <div className="card edit-panel">

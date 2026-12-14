@@ -1,0 +1,9 @@
+/* « Ça flotte ? » */
+.flotte { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 16px; border-radius: 24px; background: var(--fill-2); border: 1px solid var(--line); color: var(--ink); }
+.flotte.wet { background: color-mix(in srgb, var(--c-rain) 10%, var(--bg)); border-color: color-mix(in srgb, var(--c-rain) 35%, var(--bg)); }
+.flotte b { display: block; font-size: 20px; font-weight: 600; }
+.flotte span { display: block; font-size: 14px; color: var(--muted); }
+.flotte-bars { display: flex; align-items: flex-end; gap: 3px; height: 32px; flex: none; }
+.flotte-bars i { width: 5px; border-radius: 3px; background: var(--glass-border); }
+.flotte-bars i.on { background: var(--c-rain); }
+.desk-home > .flotte { margin-bottom: 16px; }
